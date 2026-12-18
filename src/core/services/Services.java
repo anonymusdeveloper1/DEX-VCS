@@ -1,8 +1,6 @@
 package core.services;
 
-import core.BranchStore;
-import core.HeadStore;
-import core.ObjectStore;
+import core.*;
 import utils.RepoName;
 
 import java.nio.file.Path;
@@ -16,8 +14,13 @@ public class Services {
     private ObjectStore objectStore;
     private HeadStore headStore;
     private BranchStore branchStore;
+    private WorkingDirectoryStore workingDirectoryStore;
     private InitService initService;
     private CommitService commitService;
+    private BranchService branchService;
+    private MergeService mergeService;
+
+    private CommitRepository commitRepository;
 
     public Services(Path workingDir, Optional<Path> repoRoot){
         this.workingDir = workingDir;
@@ -36,11 +39,43 @@ public class Services {
         return initService;
     }
 
+
+
+    public MergeService mergeService(){
+        if (mergeService == null){
+            mergeService = new MergeService(
+                    this.headStore(),
+                    this.branchStore(),
+                    this.commitRepository(),
+                    this.workingDirectoryStore()
+            );
+        }
+        return mergeService;
+    }
+
     public CommitService commitService(){
         if (commitService == null){
-            commitService = new CommitService(this.objectStore(), this.branchStore(), this.headStore(), this.repoRoot.get());
+            commitService = new CommitService(
+                    this.objectStore(),
+                    this.branchStore(),
+                    this.headStore(),
+                    this.repoRoot.get()
+            );
         }
         return commitService;
+    }
+
+    public BranchService branchService(){
+        if (this.branchService == null){
+            this.branchService = new BranchService(
+                    this.branchStore(),
+                    this.headStore(),
+                    this.objectStore(),
+                    this.workingDirectoryStore(),
+                    this.commitRepository()
+            );
+        }
+        return this.branchService;
     }
 
     private ObjectStore objectStore(){
@@ -63,6 +98,21 @@ public class Services {
         }
         return branchStore;
     }
+
+    private CommitRepository commitRepository(){
+        if (commitRepository == null){
+            this.commitRepository = new CommitRepository(this.objectStore());
+        }
+        return this.commitRepository;
+    }
+
+    private WorkingDirectoryStore workingDirectoryStore(){
+        if (workingDirectoryStore == null){
+            this.workingDirectoryStore = new WorkingDirectoryStore(this.objectStore(), this.repoRoot.get());
+        }
+        return this.workingDirectoryStore;
+    }
+
 
 
     private Path dexDir(){

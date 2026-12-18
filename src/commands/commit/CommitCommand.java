@@ -40,11 +40,11 @@ public class CommitCommand implements Command<CommitArgs> {
 
     @Override
     public String commandName() {
-        return "commit";
+        return "dex commit -m <message>: ";
     }
 
     @Override
     public String commandDescription() {
-        return "usage: dex commit -m/--message \"message\"";
+        return "Create a new commit";
     }
 }

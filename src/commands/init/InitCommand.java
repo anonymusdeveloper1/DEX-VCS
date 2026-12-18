@@ -23,11 +23,11 @@ public class InitCommand implements Command<NoArgs> {
 
     @Override
     public String commandName() {
-        return "init";
+        return "dex init: ";
     }
 
     @Override
     public String commandDescription() {
-        return "usage: dex init - initializes the project";
+        return "Initializes the needed files for .dex";
     }
 }

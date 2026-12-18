@@ -1,8 +1,10 @@
 package cli;
 
+import commands.branch.BranchCommand;
 import commands.commit.CommitCommand;
 import commands.help.HelpCommand;
 import commands.init.InitCommand;
+import commands.merge.MergeCommand;
 
 import java.util.HashMap;
 
@@ -15,6 +17,8 @@ public class CommandRegistry {
         this.registry.put("commit", new CommitCommand());
         this.registry.put("help", new HelpCommand());
         this.registry.put("init", new InitCommand());
+        this.registry.put("branch", new BranchCommand());
+        this.registry.put("merge", new MergeCommand());
     }
 
     private static class Holder {

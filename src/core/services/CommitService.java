@@ -56,8 +56,9 @@ public class CommitService {
                     .filter(Files::isRegularFile)
                     .filter(path -> !repoRoot.relativize(path).startsWith(RepoName.DEX_REPO))
                     .map(path -> Map.entry(
-                            this.repoRoot.relativize(path).toString().replace("\\", "/"),
-                            this.objectStore.hash(readBytes(path)))
+                                this.repoRoot.relativize(path).toString().replace("\\", "/"),
+                                this.objectStore.hash(readBytes(path))
+                            )
                     )
                     .collect(Collectors.toMap(
                             Map.Entry::getKey,
@@ -70,7 +71,7 @@ public class CommitService {
 
                 Map<String, String> commitMap = new LinkedHashMap<>();
 
-                pathToHash.forEach((key, value) -> this.objectStore.save(this.repoRoot.resolve(key), value));
+                pathToHash.forEach((key, value) -> this.objectStore.copy(this.repoRoot.resolve(key), value));
 
                 commitMap.put(FileKeys.COMMIT_PARENT_HASH, "");
                 commitMap.put(FileKeys.COMMIT_CREATED_AT, String.valueOf(System.currentTimeMillis()));
@@ -107,7 +108,7 @@ public class CommitService {
 
             Map<String, String> newCommitMap = new LinkedHashMap<>();
 
-            pathToHash.forEach((key, value) -> this.objectStore.save(this.repoRoot.resolve(key), value));
+            pathToHash.forEach((key, value) -> this.objectStore.copy(this.repoRoot.resolve(key), value));
 
             newCommitMap.put(FileKeys.COMMIT_PARENT_HASH, branchData.commitHash());
             newCommitMap.put(FileKeys.COMMIT_CREATED_AT, String.valueOf(System.currentTimeMillis()));

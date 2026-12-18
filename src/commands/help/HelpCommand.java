@@ -46,11 +46,11 @@ public class HelpCommand implements Command<HelpArgs> {
 
     @Override
     public String commandName() {
-        return "help";
+        return "dex help: ";
     }
 
     @Override
     public String commandDescription() {
-        return "usage: dex help or dex help \"command_name\"";
+        return "Lists all commands in dex, also dex help <command_name>";
     }
 }

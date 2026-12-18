@@ -38,6 +38,21 @@ public class HeadStore {
         }
     }
 
+    public void updateHead(Map<String, String> headMap){
+        Path headFile = this.dex.resolve(DexDirectories.HEAD_STORE);
+        if (!Files.exists(headFile)){
+            throw new DexException("Head file doesnt exists yet, use dex init");
+        }
+
+        try {
+            String headData = this.parser.serialize(headMap);
+            Files.writeString(headFile, headData);
+        }catch (IOException e){
+            throw new DexException(e.getMessage());
+        }
+
+    }
+
     private void createHead() throws DexException {
         Path headFile = this.dex.resolve(DexDirectories.HEAD_STORE);
         if (Files.exists(headFile)){
