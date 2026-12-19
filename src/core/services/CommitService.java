@@ -74,6 +74,7 @@ public class CommitService {
                 pathToHash.forEach((key, value) -> this.objectStore.copy(this.repoRoot.resolve(key), value));
 
                 commitMap.put(FileKeys.COMMIT_PARENT_HASH, "");
+                commitMap.put(FileKeys.COMMIT_SECOND_PARENT_HASH, "null");
                 commitMap.put(FileKeys.COMMIT_CREATED_AT, String.valueOf(System.currentTimeMillis()));
                 commitMap.put(FileKeys.COMMIT_AUTHOR, "LOCAL");
                 commitMap.put(FileKeys.COMMIT_MESSAGE, message);
@@ -111,6 +112,7 @@ public class CommitService {
             pathToHash.forEach((key, value) -> this.objectStore.copy(this.repoRoot.resolve(key), value));
 
             newCommitMap.put(FileKeys.COMMIT_PARENT_HASH, branchData.commitHash());
+            newCommitMap.put(FileKeys.COMMIT_SECOND_PARENT_HASH, "null");
             newCommitMap.put(FileKeys.COMMIT_CREATED_AT, String.valueOf(System.currentTimeMillis()));
             newCommitMap.put(FileKeys.COMMIT_AUTHOR, "LOCAL");
             newCommitMap.put(FileKeys.COMMIT_MESSAGE, message);

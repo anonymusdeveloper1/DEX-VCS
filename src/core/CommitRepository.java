@@ -9,9 +9,7 @@ import exceptions.DexException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class CommitRepository {
 
@@ -26,25 +24,41 @@ public class CommitRepository {
         this.parser = new DexParser();
     }
 
+
     public String createCommit(Commit newCommit){
         if (!Files.exists(this.objectStore.getObjectStorePath())){
             throw new DexException("The object store does not exist try, dex init");
         }
-        Map<String, String> fromCommit = this.commitMapper.fromMap(newCommit);
+        Map<String, String> fromCommit = this.commitMapper.to(newCommit);
         String parsedCommit = this.parser.serialize(fromCommit);
         String commitHash = this.objectStore.hash(parsedCommit.getBytes(StandardCharsets.UTF_8));
         this.objectStore.save(commitHash, parsedCommit);
         return commitHash;
     }
 
-    public List<Commit> traverseCommits(String startingHash){
-        Commit curCommit = readCommit(startingHash);
-        List<Commit> commits = new ArrayList<>();
-        while (!curCommit.parentHash().isEmpty()){
-            commits.add(curCommit);
-            curCommit = readCommit(curCommit.parentHash());
+    public Map<String, Commit> traverseCommits(String hash){
+
+        Map<String, Commit> commitMap = new LinkedHashMap<>();
+        Deque<String> waitingHashes = new ArrayDeque<>();
+        waitingHashes.push(hash);
+
+
+        while (!waitingHashes.isEmpty()){
+            String commitHash = waitingHashes.pop();
+            if (commitMap.containsKey(commitHash)){
+                continue;
+            }
+            Commit curCommit = readCommit(commitHash);
+            commitMap.put(commitHash, curCommit);
+            if (curCommit.hasParent()){
+                waitingHashes.push(curCommit.parentHash());
+            }
+            if (curCommit.hasSecondParentHash()){
+                waitingHashes.push(curCommit.secondParentHash());
+            }
         }
-        return commits;
+
+        return commitMap;
     }
 
     public Commit readCommit(String commitHash){
@@ -57,7 +71,7 @@ public class CommitRepository {
         byte[] commitRawBytes = this.objectStore.load(commitHash);
         String commitRawData = new String(commitRawBytes, StandardCharsets.UTF_8);
         Map<String, String> commitMap = this.parser.deserialize(commitRawData);
-        return this.commitMapper.toMap(commitMap);
+        return this.commitMapper.from(commitMap);
     }
 
 

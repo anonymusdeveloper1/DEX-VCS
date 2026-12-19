@@ -11,16 +11,17 @@ import java.util.stream.Collectors;
 public class CommitMapper implements Mapper<Commit, Map<String, String>>{
 
     @Override
-    public Commit toMap(Map<String, String> rawData) {
+    public Commit from(Map<String, String> rawData) {
         String parentHash = rawData.get(FileKeys.COMMIT_PARENT_HASH);
+        String secondParentHash = rawData.get(FileKeys.COMMIT_SECOND_PARENT_HASH);
         String createdAt = rawData.get(FileKeys.COMMIT_CREATED_AT);
         String author = rawData.get(FileKeys.COMMIT_AUTHOR);
         String message = rawData.get(FileKeys.COMMIT_MESSAGE);
 
         Map<String, String> fileToHash = rawData.entrySet().stream()
-                .skip(4)
+                .filter(entry -> entry.getKey().startsWith(FileKeys.FILE_PREFIX))
                 .collect(Collectors.toMap(
-                        Map.Entry::getKey,
+                        entry -> entry.getKey().substring(FileKeys.FILE_PREFIX.length()),
                         Map.Entry::getValue,
                         (first, second) -> second,
                         TreeMap::new
@@ -28,6 +29,7 @@ public class CommitMapper implements Mapper<Commit, Map<String, String>>{
 
         return new Commit(
                 parentHash,
+                secondParentHash,
                 createdAt,
                 author,
                 message,
@@ -36,13 +38,16 @@ public class CommitMapper implements Mapper<Commit, Map<String, String>>{
     }
 
     @Override
-    public Map<String, String> fromMap(Commit data) {
+    public Map<String, String> to(Commit data) {
         Map<String, String> commitMap = new HashMap<>();
         commitMap.put(FileKeys.COMMIT_PARENT_HASH, data.parentHash());
+        commitMap.put(FileKeys.COMMIT_SECOND_PARENT_HASH, data.secondParentHash());
         commitMap.put(FileKeys.COMMIT_CREATED_AT, data.createdAt());
         commitMap.put(FileKeys.COMMIT_AUTHOR, data.author());
         commitMap.put(FileKeys.COMMIT_MESSAGE, data.message());
-        commitMap.putAll(data.commitFiles());
+        data.commitFiles().forEach((path, hash) -> {
+            commitMap.put(FileKeys.FILE_PREFIX + path, hash);
+        });
         return commitMap;
     }
 }

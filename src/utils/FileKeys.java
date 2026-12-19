@@ -12,6 +12,7 @@ public class FileKeys {
 
     //COMMIT
     public static String COMMIT_PARENT_HASH = "parentHash";
+    public static String COMMIT_SECOND_PARENT_HASH = "secondParentHash";
     public static String COMMIT_CREATED_AT = "createdAt";
     public static String COMMIT_AUTHOR = "author";
     public static String COMMIT_MESSAGE = "message";

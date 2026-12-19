@@ -19,6 +19,7 @@ public class Services {
     private CommitService commitService;
     private BranchService branchService;
     private MergeService mergeService;
+    private HistoryService historyService;
 
     private CommitRepository commitRepository;
 
@@ -40,6 +41,16 @@ public class Services {
     }
 
 
+    public HistoryService historyService(){
+        if (historyService == null){
+            historyService = new HistoryService(
+                    this.commitRepository(),
+                    this.headStore(),
+                    this.branchStore()
+            );
+        }
+        return historyService;
+    }
 
     public MergeService mergeService(){
         if (mergeService == null){

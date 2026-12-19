@@ -80,6 +80,9 @@ public class BranchService {
         Branch headBranch = this.branchStore.readBranch(headBranchMap.get(FileKeys.HEAD_BRANCH_KEY));
         Branch targetBranch = this.branchStore.readBranch(target);
         Map<String, String> currentFiles = this.commitRepository.readCommit(headBranch.commitHash()).commitFiles();
+        if (this.workingDirectoryStore.hasUncommittedChanges(currentFiles)){
+            throw new DexException("The current branch files are not commited use, dex commit -m <message>");
+        }
         Map<String, String> targetFiles = this.commitRepository.readCommit(targetBranch.commitHash()).commitFiles();
         this.workingDirectoryStore.update(currentFiles, targetFiles);
         headBranchMap.put(FileKeys.HEAD_BRANCH_KEY, targetBranch.name());

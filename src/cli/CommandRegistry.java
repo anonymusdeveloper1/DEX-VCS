@@ -4,7 +4,9 @@ import commands.branch.BranchCommand;
 import commands.commit.CommitCommand;
 import commands.help.HelpCommand;
 import commands.init.InitCommand;
+import commands.log.LogCommand;
 import commands.merge.MergeCommand;
+import commands.show.ShowCommand;
 
 import java.util.HashMap;
 
@@ -19,6 +21,8 @@ public class CommandRegistry {
         this.registry.put("init", new InitCommand());
         this.registry.put("branch", new BranchCommand());
         this.registry.put("merge", new MergeCommand());
+        this.registry.put("show", new ShowCommand());
+        this.registry.put("log", new LogCommand());
     }
 
     private static class Holder {

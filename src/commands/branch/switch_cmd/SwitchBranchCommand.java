@@ -17,7 +17,7 @@ public class SwitchBranchCommand implements Command<BranchArgs> {
             throw new DexException("Cant switch a branch without a name");
         }
         ctx.services().branchService().switchBranch(name);
-        return new BasicCommandResult("Succesfully swtich to branch " + name, true);
+        return new BasicCommandResult("Successfully switch to branch " + name, true);
     }
 
     @Override
